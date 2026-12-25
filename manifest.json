@@ -1,1 +1,24 @@
-{"name":"Qubix QR Code Studio","short_name":"Qubix","start_url":"./","display":"standalone","background_color":"#f7f6fb","theme_color":"#6d4aff","description":"Create custom QR codes for links, text, Wi-Fi, UPI and contacts."}
+{
+  "name": "Qubix — QR Code Studio",
+  "short_name": "Qubix",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f7f6fb",
+  "theme_color": "#6d4aff",
+  "description": "Create, scan and save custom QR codes for links, text, Wi-Fi, UPI and contacts.",
+  "categories": [
+    "utilities",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "./icons/qubix.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
