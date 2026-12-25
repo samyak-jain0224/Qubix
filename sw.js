@@ -1,4 +1,4 @@
-const CACHE='qubix-v9';
+const CACHE='qubix-v10';
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
   await cache.addAll(['./','./index.html','./manifest.json','./icons/qubix.svg']);
