@@ -14,7 +14,7 @@
 @media(max-width:760px){main{margin:30px auto}.workspace{grid-template-columns:1fr}.preview{position:static}.panel{padding:20px}.top{padding:0 20px}.tag{font-size:11px}.hero h1{letter-spacing:-1px}}
 </style></head>
 <body>
-<header class="top"><div class="brand">qu<b>bi</b>x<span style="color:#aaa">.</span></div><div class="top-right"><div class="tag">Your little QR code studio ✦</div></div></header>
+<header class="top"><div class="brand">qu<b>bi</b>x<span style="color:#aaa">.</span></div><div class="top-right"><div class="tag">Your little QR code studio ✦</div><button class="install-app" id="installApp" type="button">＋ Install App</button></div></header>
 <main><section class="hero"><span class="eyebrow">FREE QR CODE GENERATOR</span><h1>Make it scannable.</h1><p>Create clean, custom QR codes in seconds. No sign-up needed.</p></section>
 <section class="workspace"><div class="panel"><h2>What do you want to share?</h2>
 <div class="types"><button class="type active" data-type="url">↗ Website</button><button class="type" data-type="text">✎ Text</button><button class="type" data-type="wifi">⌁ Wi-Fi</button><button class="type" data-type="upi">₹ UPI</button><button class="type" data-type="contact">♙ Contact</button></div>
@@ -125,5 +125,34 @@ $('startCamera').onclick=async()=>{
     box.style.display='block';box.textContent=reason+' You can still upload a QR image.';
   }
 };
+let deferredInstallPrompt=null;
+const installButton=$('installApp');
+window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();
+  deferredInstallPrompt=event;
+  installButton.style.display='inline-flex';
+  installButton.textContent='＋ Install App';
+});
+window.addEventListener('appinstalled',()=>{
+  installButton.textContent='✓ App installed';
+  installButton.style.display='none';
+  deferredInstallPrompt=null;
+});
+installButton.addEventListener('click',async()=>{
+  if(deferredInstallPrompt){
+    deferredInstallPrompt.prompt();
+    const choice=await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt=null;
+    if(choice.outcome==='accepted'){
+      installButton.textContent='✓ App installed';
+      installButton.style.display='none';
+    }else{
+      installButton.textContent='Install App';
+      alert('Installation was not completed. You can try again from the browser menu: ⋮ → Install app / Add to Home screen.');
+    }
+    return;
+  }
+  alert('To install Qubix, open this link directly in Chrome. Tap ⋮ → Install app or Add to Home screen. If the option is not listed, check again after the page finishes loading.');
+});
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
