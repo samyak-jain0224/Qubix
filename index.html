@@ -86,7 +86,7 @@ function decodeCanvas(canvas){if(!window.jsQR){$('scanResult').style.display='bl
 $('scanFile').onchange=e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(!file.type.startsWith('image/')){alert('Choose an image file.');return;}const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const c=$('scanCanvas'),ctx=c.getContext('2d');const scale=Math.min(1,1600/Math.max(img.width,img.height));c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);ctx.drawImage(img,0,0,c.width,c.height);decodeCanvas(c);URL.revokeObjectURL(url);};img.onerror=()=>{URL.revokeObjectURL(url);$('scanResult').style.display='block';$('scanResult').textContent='Could not read this image.';};img.src=url;e.target.value='';};
 function stopCamera(){if(scanLoop){clearInterval(scanLoop);scanLoop=null;}if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}$('cameraVideo').srcObject=null;$('cameraVideo').style.display='none';$('startCamera').classList.remove('hidden');$('stopCamera').classList.add('hidden');}
 $('stopCamera').onclick=stopCamera;
-$('startCamera').onclick=async()=>{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('scanResult').style.display='block';$('scanResult').textContent='Camera not supported here. Upload an image instead.';return;}try{cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});const v=$('cameraVideo');v.srcObject=cameraStream;v.style.display='block';await v.play();$('startCamera').classList.add('hidden');$('stopCamera').classList.remove('hidden');const c=$('scanCanvas'),ctx=c.getContext('2d',{willReadFrequently:true});scanLoop=setInterval(()=>{if(v.readyState>=2&&v.videoWidth&&window.jsQR){c.width=v.videoWidth;c.height=v.videoHeight;ctx.drawImage(v,0,0);const d=ctx.getImageData(0,0,c.width,c.height),found=jsQR(d.data,d.width,d.height);if(found){showScanResult(found.data);stopCamera();}}},250);}catch(e){$('scanResult').style.display='block';$('scanResult').textContent='Camera permission denied or camera unavailable. Upload an image instead.';}};
+$('startCamera').onclick=async()=>{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('scanResult').style.display='block';$('scanResult').textContent='Camera not supported here. Upload an image instead.';return;}try{cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});const v=$('cameraVideo');v.srcObject=cameraStream;v.style.display='block';await v.play();$('startCamera').classList.add('hidden');$('stopCamera').classList.remove('hidden');const c=$('scanCanvas'),ctx=c.getContext('2d',{willReadFrequently:true});scanLoop=setInterval(()=>{if(v.readyState>=2&&v.videoWidth&&window.jsQR){c.width=v.videoWidth;c.height=v.videoHeight;ctx.drawImage(v,0,0);const d=ctx.getImageData(0,0,c.width,c.height),found=jsQR(d.data,d.width,d.height);if(found){showScanResult(found.data);stopCamera();}}},250);}catch(e){$('scanResult').style.display='block';const reason=e&&e.name==='NotAllowedError'?'Camera permission is blocked. Allow camera access in your browser site settings, then reload.':e&&e.name==='NotFoundError'?'No camera was found on this device.':e&&e.name==='NotReadableError'?'Camera is busy in another app. Close it and try again.':e&&e.name==='OverconstrainedError'?'This camera cannot use the requested mode. Try another camera.':'Camera could not start: '+(e&&e.message?e.message:'unknown error');$('scanResult').textContent=reason+' You can also upload a QR image.';}
 
 
 let deferredInstallPrompt=null;
@@ -95,13 +95,7 @@ window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();def
 window.addEventListener('appinstalled',()=>{installButton.textContent='✓ App installed';deferredInstallPrompt=null;});
 installButton.addEventListener('click',async()=>{
   if(deferredInstallPrompt){deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;if(choice.outcome==='accepted')installButton.textContent='✓ Installing…';deferredInstallPrompt=null;return;}
-  alert('To install Qubix:
-
-Android: Open this site in Chrome → tap ⋮ → Install app / Add to Home screen.
-
-iPhone: Open in Safari → tap Share → Add to Home Screen.
-
-Laptop: Use the install icon in the browser address bar or browser menu.');
+  alert(`To install Qubix:\n\nAndroid: Open this site in Chrome → tap ⋮ → Install app / Add to Home screen.\n\niPhone: Open in Safari → tap Share → Add to Home Screen.\n\nLaptop: Use the install icon in the browser address bar or browser menu.`);
 });
 
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
