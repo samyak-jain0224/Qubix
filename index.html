@@ -95,7 +95,14 @@ window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();def
 window.addEventListener('appinstalled',()=>{installButton.textContent='✓ App installed';deferredInstallPrompt=null;});
 installButton.addEventListener('click',async()=>{
   if(deferredInstallPrompt){deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;if(choice.outcome==='accepted')installButton.textContent='✓ Installing…';deferredInstallPrompt=null;return;}
-  alert('To install Qubix:\n\nAndroid: Open this site in Chrome → tap ⋮ → Install app / Add to Home screen.\n\niPhone: Open in Safari → tap Share → Add to Home Screen.\n\nLaptop: Use the install icon in the browser address bar or browser menu.');
+  alert('To install Qubix:
+
+Android: Open this site in Chrome → tap ⋮ → Install app / Add to Home screen.
+
+iPhone: Open in Safari → tap Share → Add to Home Screen.
+
+Laptop: Use the install icon in the browser address bar or browser menu.');
 });
-\nif('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
