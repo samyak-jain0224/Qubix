@@ -34,7 +34,8 @@
 </section></main><footer class="footer">Made with ✦ by Qubix · Simple. Quick. Scannable.</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script><script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
-let current='url',svgMarkup='',logoData='',moduleRadius=0;\nlet historyItems=[];try{historyItems=JSON.parse(localStorage.getItem('qubix-history')||'[]');}catch(e){historyItems=[];}
+let current='url',svgMarkup='',logoData='',moduleRadius=0;
+let historyItems=[];try{historyItems=JSON.parse(localStorage.getItem('qubix-history')||'[]');}catch(e){historyItems=[];}
 const $=id=>document.getElementById(id);
 document.querySelectorAll('.design').forEach(btn=>btn.addEventListener('click',()=>{
   document.querySelectorAll('.design').forEach(b=>b.classList.toggle('active',b===btn));
@@ -43,7 +44,13 @@ document.querySelectorAll('.design').forEach(btn=>btn.addEventListener('click',(
 }));
 
 document.querySelectorAll('.type').forEach(btn=>btn.addEventListener('click',()=>{current=btn.dataset.type;document.querySelectorAll('.type').forEach(b=>b.classList.toggle('active',b===btn));['url','text','wifi','upi','contact'].forEach(t=>$(t+'Fields').classList.toggle('hidden',t!==current));}));
-function payload(){if(current==='url')return $('url').value.trim();if(current==='text')return $('text').value.trim();if(current==='wifi'){let s=$('ssid').value.trim(),p=$('password').value;return s?'WIFI:T:'+$('security').value+';S:'+s+';P:'+p+';;':'';}if(current==='upi'){let v=$('vpa').value.trim(),n=$('payee').value.trim(),a=$('amount').value;return v?'upi://pay?pa='+encodeURIComponent(v)+'&pn='+encodeURIComponent(n)+(a?'&am='+encodeURIComponent(a):'')+'&cu=INR':'';}let n=$('name').value.trim();return n?'BEGIN:VCARD\nVERSION:3.0\nFN:'+n+'\nORG:'+ $('org').value+'\nTEL:'+ $('phone').value+'\nEMAIL:'+ $('email').value+'\nEND:VCARD':'';}
+function payload(){if(current==='url')return $('url').value.trim();if(current==='text')return $('text').value.trim();if(current==='wifi'){let s=$('ssid').value.trim(),p=$('password').value;return s?'WIFI:T:'+$('security').value+';S:'+s+';P:'+p+';;':'';}if(current==='upi'){let v=$('vpa').value.trim(),n=$('payee').value.trim(),a=$('amount').value;return v?'upi://pay?pa='+encodeURIComponent(v)+'&pn='+encodeURIComponent(n)+(a?'&am='+encodeURIComponent(a):'')+'&cu=INR':'';}let n=$('name').value.trim();return n?'BEGIN:VCARD
+VERSION:3.0
+FN:'+n+'
+ORG:'+ $('org').value+'
+TEL:'+ $('phone').value+'
+EMAIL:'+ $('email').value+'
+END:VCARD':'';}
 function generate(){let data=payload();if(!data){alert('Please enter the details first.');return;}if(!window.qrcode){alert('QR library is still loading. Try again in a moment.');return;}let qr=qrcode(0,'H');qr.addData(data);qr.make();let count=qr.getModuleCount(),cell=8,margin=4,size=(count+margin*2)*cell,fg=$('fg').value,bg=$('bg').value;let svg='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'"><rect width="100%" height="100%" fill="'+bg+'"/>';for(let r=0;r<count;r++)for(let c=0;c<count;c++)if(qr.isDark(r,c))svg+='<rect x="'+(c+margin)*cell+'" y="'+(r+margin)*cell+'" width="'+cell+'" height="'+cell+'"'+(moduleRadius?' rx="'+moduleRadius+'"':'')+' fill="'+fg+'"/>';if(logoData){let tile=size*.23,logo=size*.16,x=(size-tile)/2,y=(size-tile)/2;svg+='<rect x="'+x+'" y="'+y+'" width="'+tile+'" height="'+tile+'" rx="'+(tile*.16)+'" fill="#ffffff"/><image x="'+((size-logo)/2)+'" y="'+((size-logo)/2)+'" width="'+logo+'" height="'+logo+'" href="'+logoData+'" xlink:href="'+logoData+'" preserveAspectRatio="xMidYMid meet"/>';}svg+='</svg>';svgMarkup=svg;$('qr').innerHTML=svg;saveHistory(data,svg);}
 const samplePhoto='https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=320&h=320&fit=crop&crop=center';
 $('sampleLogo').addEventListener('click',async()=>{
@@ -80,5 +87,6 @@ $('scanFile').onchange=e=>{const file=e.target.files&&e.target.files[0];if(!file
 function stopCamera(){if(scanLoop){clearInterval(scanLoop);scanLoop=null;}if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}$('cameraVideo').srcObject=null;$('cameraVideo').style.display='none';$('startCamera').classList.remove('hidden');$('stopCamera').classList.add('hidden');}
 $('stopCamera').onclick=stopCamera;
 $('startCamera').onclick=async()=>{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('scanResult').style.display='block';$('scanResult').textContent='Camera not supported here. Upload an image instead.';return;}try{cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});const v=$('cameraVideo');v.srcObject=cameraStream;v.style.display='block';await v.play();$('startCamera').classList.add('hidden');$('stopCamera').classList.remove('hidden');const c=$('scanCanvas'),ctx=c.getContext('2d',{willReadFrequently:true});scanLoop=setInterval(()=>{if(v.readyState>=2&&v.videoWidth&&window.jsQR){c.width=v.videoWidth;c.height=v.videoHeight;ctx.drawImage(v,0,0);const d=ctx.getImageData(0,0,c.width,c.height),found=jsQR(d.data,d.width,d.height);if(found){showScanResult(found.data);stopCamera();}}},250);}catch(e){$('scanResult').style.display='block';$('scanResult').textContent='Camera permission denied or camera unavailable. Upload an image instead.';}};
-\nif('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
